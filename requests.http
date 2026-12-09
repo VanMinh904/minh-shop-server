@@ -1,0 +1,78 @@
+Kiểm tra server
+GET http://localhost:4000/api/health
+
+Lấy danh sách danh mục không trùng
+GET http://localhost:4000/api/categories
+
+Lấy tất cả sản phẩm
+GET http://localhost:4000/api/products
+
+Tìm kiếm theo tên và danh mục
+GET http://localhost:4000/api/products?keyword=nike&category=Sneaker
+
+Lấy 1 sản phẩm
+GET http://localhost:4000/api/products/1
+
+Thêm sản phẩm mới (201)
+POST http://localhost:4000/api/products
+Content-Type: application/json
+
+{
+  "name": "Adidas Samba OG Core Black",
+  "price": 2790000,
+  "category": "Sneaker",
+  "stock": 12
+}
+
+Thêm sai dữ liệu (400)
+POST http://localhost:4000/api/products
+Content-Type: application/json
+
+{
+  "name": "",
+  "price": -5
+}
+
+Sửa sản phẩm hợp lệ (200)
+PUT http://localhost:4000/api/products/1
+Content-Type: application/json
+
+{
+  "name": "Nike Air Force 1 07 White",
+  "price": 2550000,
+  "category": "Sneaker",
+  "stock": 20
+}
+
+Sửa sản phẩm giá âm (400)
+PUT http://localhost:4000/api/products/1
+Content-Type: application/json
+
+{
+  "name": "Nike Air Force 1 07 White",
+  "price": -1,
+  "category": "Sneaker",
+  "stock": 20
+}
+
+Cập nhật tồn kho PATCH (200)
+PATCH http://localhost:4000/api/products/1/stock
+Content-Type: application/json
+
+{
+  "stock": 25
+}
+
+Cập nhật tồn kho âm PATCH (400)
+PATCH http://localhost:4000/api/products/1/stock
+Content-Type: application/json
+
+{
+  "stock": -3
+}
+
+Xóa sản phẩm 6 (204)
+DELETE http://localhost:4000/api/products/6
+
+Lấy lại sản phẩm 6 sau khi xóa (404)
+GET http://localhost:4000/api/products/6
