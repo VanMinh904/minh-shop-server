@@ -1,17 +1,44 @@
-Kiểm tra server
+Kiểm tra server (200)
 GET http://localhost:4000/api/health
 
-Lấy danh sách danh mục không trùng
+Lấy danh sách danh mục không trùng (200)
 GET http://localhost:4000/api/categories
 
-Lấy tất cả sản phẩm
+Lấy tất cả sản phẩm (200)
 GET http://localhost:4000/api/products
 
-Tìm kiếm theo tên và danh mục
-GET http://localhost:4000/api/products?keyword=nike&category=Sneaker
+Phân trang & sắp xếp giá tăng dần (200)
+GET http://localhost:4000/api/products?page=1&limit=4&sort=price_asc
 
-Lấy 1 sản phẩm
+Tìm kiếm theo tên và danh mục (200)
+GET http://localhost:4000/api/products?keyword=nike&categoryId=1
+
+Lọc sai query params (400)
+GET http://localhost:4000/api/products?sort=abc&page=0
+
+Lấy 1 sản phẩm (200)
 GET http://localhost:4000/api/products/1
+
+Lấy sản phẩm không tồn tại (404)
+GET http://localhost:4000/api/products/999999
+
+
+Lấy danh sách đơn theo trạng thái pending (200)
+GET http://localhost:4000/api/orders?status=pending
+
+Lọc trạng thái sai -> 400
+GET http://localhost:4000/api/orders?status=invalid_status
+
+
+GET http://localhost:4000/api/orders
+
+Đổi trạng thái đơn sang cancelled (200) -> cộng lại stock trong transaction
+PATCH http://localhost:4000/api/orders/1/status
+Content-Type: application/json
+
+{
+  "status": "cancelled"
+}
 
 Thêm sản phẩm mới (201)
 POST http://localhost:4000/api/products
@@ -20,7 +47,7 @@ Content-Type: application/json
 {
   "name": "Adidas Samba OG Core Black",
   "price": 2790000,
-  "category": "Sneaker",
+  "categoryId": 1,
   "stock": 12
 }
 
@@ -33,6 +60,17 @@ Content-Type: application/json
   "price": -5
 }
 
+Thêm sản phẩm sai categoryId (400)
+POST http://localhost:4000/api/products
+Content-Type: application/json
+
+{
+  "name": "Adidas Gazelle Indoor",
+  "price": 2690000,
+  "categoryId": 99,
+  "stock": 10
+}
+
 Sửa sản phẩm hợp lệ (200)
 PUT http://localhost:4000/api/products/1
 Content-Type: application/json
@@ -40,7 +78,7 @@ Content-Type: application/json
 {
   "name": "Nike Air Force 1 07 White",
   "price": 2550000,
-  "category": "Sneaker",
+  "categoryId": 1,
   "stock": 20
 }
 
@@ -51,28 +89,68 @@ Content-Type: application/json
 {
   "name": "Nike Air Force 1 07 White",
   "price": -1,
-  "category": "Sneaker",
+  "categoryId": 1,
   "stock": 20
 }
 
-Cập nhật tồn kho PATCH (200)
-PATCH http://localhost:4000/api/products/1/stock
+Cập nhật tồn kho PUT (200)
+PUT http://localhost:4000/api/products/1
 Content-Type: application/json
 
 {
+  "name": "Nike Air Force 1 07 White",
+  "price": 2550000,
+  "categoryId": 1,
   "stock": 25
 }
 
-Cập nhật tồn kho âm PATCH (400)
-PATCH http://localhost:4000/api/products/1/stock
+Cập nhật tồn kho âm PUT (400)
+PUT http://localhost:4000/api/products/1
 Content-Type: application/json
 
 {
+  "name": "Nike Air Force 1 07 White",
+  "price": 2550000,
+  "categoryId": 1,
   "stock": -3
 }
 
-Xóa sản phẩm 6 (204)
+Xóa sản phẩm chưa có đơn hàng (204 hoặc 200)
 DELETE http://localhost:4000/api/products/6
 
 Lấy lại sản phẩm 6 sau khi xóa (404)
 GET http://localhost:4000/api/products/6
+
+Đặt hàng hợp lệ có transaction (201)
+POST http://localhost:4000/api/orders
+Content-Type: application/json
+
+{
+  "customerName": "Nguyễn Văn Minh",
+  "phone": "0901234567",
+  "address": "123 Lê Lợi, Quận 1, TP. HCM",
+  "items": [
+    { "productId": 1, "quantity": 2 },
+    { "productId": 2, "quantity": 1 }
+  ]
+}
+
+Xem chi tiết đơn hàng vừa tạo (200)
+GET http://localhost:4000/api/orders/1
+
+Đặt hàng vượt tồn kho - rollback (409)
+POST http://localhost:4000/api/orders
+Content-Type: application/json
+
+{
+  "customerName": "Trần Thị Lan",
+  "phone": "0987654321",
+  "address": "45 Nguyễn Huệ, Quận 1, TP. HCM",
+  "items": [
+    { "productId": 1, "quantity": 9999 }
+  ]
+}
+
+
+Xóa sản phẩm đã có trong đơn hàng (409)
+DELETE http://localhost:4000/api/products/1
