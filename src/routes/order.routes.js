@@ -1,19 +1,17 @@
 import { Router } from "express";
-import * as orderController from "../controllers/order.controller.js";
-import { validate } from "../middlewares/validate.js";
-import { orderQuerySchema, orderSchema, orderStatusSchema } from "../validators/order.schema.js";
-import { idParamSchema } from "../validators/product.schema.js";
+import { requireAuth, requireAdmin } from "../middlewares/auth.js";
+import {
+  getAllOrdersAdmin,
+  getMyOrders,
+  getOrderById,
+  updateOrderStatusAdmin,
+} from "../controllers/order.controller.js";
 
 const router = Router();
 
-router.get("/", validate(orderQuerySchema, "query"), orderController.getAll);
-router.post("/", validate(orderSchema), orderController.create);
-router.get("/:id", validate(idParamSchema, "params"), orderController.getById);
-router.patch(
-  "/:id/status",
-  validate(idParamSchema, "params"),
-  validate(orderStatusSchema),
-  orderController.updateStatus
-);
+router.get("/my", requireAuth, getMyOrders);
+router.get("/", requireAuth, requireAdmin, getAllOrdersAdmin);
+router.get("/:id", requireAuth, getOrderById); // hoặc requireAuth, requireAdmin, getOrderById
+router.patch("/:id/status", requireAuth, requireAdmin, updateOrderStatusAdmin);
 
 export default router;

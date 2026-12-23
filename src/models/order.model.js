@@ -34,7 +34,10 @@ export async function create({ customerName, phone, address, items, userId = nul
         "INSERT INTO order_items (order_id, product_id, quantity, unit_price) VALUES (?, ?, ?, ?)",
         [orderId, line.id, line.quantity, line.price]
       );
-      await conn.query("UPDATE products SET stock = stock - ? WHERE id = ?", [line.quantity, line.id]);
+      await conn.query("UPDATE products SET stock = stock - ? WHERE id = ?", [
+        line.quantity,
+        line.id,
+      ]);
     }
 
     await conn.commit();
@@ -45,6 +48,15 @@ export async function create({ customerName, phone, address, items, userId = nul
   } finally {
     conn.release();
   }
+}
+
+export async function findByUser(userId) {
+  const [rows] = await pool.query(
+    `SELECT id, total, status, created_at AS createdAt
+     FROM orders WHERE user_id = ? ORDER BY id DESC`,
+    [userId]
+  );
+  return rows;
 }
 
 export async function findAll({ status } = {}) {
@@ -116,7 +128,9 @@ export async function updateStatus(id, nextStatus) {
         [id]
       );
       for (const item of items) {
-        await conn.query("SELECT id FROM products WHERE id = ? FOR UPDATE", [item.productId]);
+        await conn.query("SELECT id FROM products WHERE id = ? FOR UPDATE", [
+          item.productId,
+        ]);
         await conn.query("UPDATE products SET stock = stock + ? WHERE id = ?", [
           item.quantity,
           item.productId,
@@ -124,7 +138,10 @@ export async function updateStatus(id, nextStatus) {
       }
     }
 
-    await conn.query("UPDATE orders SET status = ? WHERE id = ?", [nextStatus, id]);
+    await conn.query("UPDATE orders SET status = ? WHERE id = ?", [
+      nextStatus,
+      id,
+    ]);
 
     await conn.commit();
     return findById(id);
